@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react';
+import React, { createContext, useContext, useReducer } from 'react';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
 import { enqueueSnackbar } from 'notistack';
 import { workflowService } from '../services/workflowService';
@@ -90,7 +90,7 @@ export const WorkflowProvider = ({ children }) => {
   };
 
   // Fetch workflows
-  const { data: workflowsData, isLoading, error } = useQuery(
+  const { isLoading, error } = useQuery(
     ['workflows', state.filters],
     () => workflowService.getWorkflows(state.filters),
     {

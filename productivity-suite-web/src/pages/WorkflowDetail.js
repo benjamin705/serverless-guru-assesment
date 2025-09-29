@@ -9,7 +9,6 @@ import {
   Grid,
   Divider,
   IconButton,
-  Tooltip,
   CircularProgress,
   Alert
 } from '@mui/material';
@@ -24,7 +23,7 @@ import { useWorkflow } from '../context/WorkflowContext';
 const WorkflowDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { workflows, actions, mutations } = useWorkflow();
+  const { workflows, actions } = useWorkflow();
   const [workflow, setWorkflow] = useState(null);
   const [loading, setLoading] = useState(true);
 

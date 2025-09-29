@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Typography,
@@ -21,9 +21,7 @@ import {
 import {
   Add as AddIcon,
   Search as SearchIcon,
-  FilterList as FilterIcon,
   Edit as EditIcon,
-  Delete as DeleteIcon,
   Visibility as ViewIcon
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
@@ -31,7 +29,7 @@ import { useWorkflow } from '../context/WorkflowContext';
 
 const WorkflowList = () => {
   const navigate = useNavigate();
-  const { workflows, workflowCounts, isLoading, error, actions } = useWorkflow();
+  const { workflows, workflowCounts, isLoading, error } = useWorkflow();
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState({
     status: '',
