@@ -1,0 +1,113 @@
+service: productivity-suite-api
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  stage: ${opt:stage, 'dev'}
+  region: ${opt:region, 'us-east-1'}
+  environment:
+    STAGE: ${self:provider.stage}
+    REGION: ${self:provider.region}
+    IS_OFFLINE: ${env:IS_OFFLINE, false}
+  iamRoleStatements:
+    - Effect: Allow
+      Action:
+        - dynamodb:Query
+        - dynamodb:Scan
+        - dynamodb:GetItem
+        - dynamodb:PutItem
+        - dynamodb:UpdateItem
+        - dynamodb:DeleteItem
+      Resource:
+        - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:service}-${self:provider.stage}-workflows"
+
+plugins:
+  - serverless-offline
+  - serverless-dynamodb-local
+
+custom:
+  serverless-offline:
+    httpPort: 3000
+    lambdaPort: 3002
+  dynamodb:
+    start:
+      port: 8000
+      inMemory: true
+      migrate: true
+      seed: true
+    seed:
+      domain:
+        sources:
+          - table: ${self:service}-${self:provider.stage}-workflows
+            sources: [./seed-data/workflows.json]
+
+functions:
+  createWorkflow:
+    handler: src/handlers/createWorkflow.handler
+    events:
+      - http:
+          path: workflows
+          method: post
+          cors: true
+
+  getWorkflows:
+    handler: src/handlers/getWorkflows.handler
+    events:
+      - http:
+          path: workflows
+          method: get
+          cors: true
+
+  getWorkflow:
+    handler: src/handlers/getWorkflow.handler
+    events:
+      - http:
+          path: workflows/{id}
+          method: get
+          cors: true
+
+  updateWorkflow:
+    handler: src/handlers/updateWorkflow.handler
+    events:
+      - http:
+          path: workflows/{id}
+          method: put
+          cors: true
+
+  deleteWorkflow:
+    handler: src/handlers/deleteWorkflow.handler
+    events:
+      - http:
+          path: workflows/{id}
+          method: delete
+          cors: true
+
+resources:
+  Resources:
+    WorkflowsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-${self:provider.stage}-workflows
+        AttributeDefinitions:
+          - AttributeName: id
+            AttributeType: S
+          - AttributeName: userId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: id
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          - IndexName: UserIdIndex
+            KeySchema:
+              - AttributeName: userId
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+            ProvisionedThroughput:
+              ReadCapacityUnits: 5
+              WriteCapacityUnits: 5
+        BillingMode: PAY_PER_REQUEST
+        StreamSpecification:
+          StreamViewType: NEW_AND_OLD_IMAGES

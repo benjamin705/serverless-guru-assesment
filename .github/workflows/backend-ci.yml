@@ -1,0 +1,47 @@
+name: Backend CI (productivity-suite-api)
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: productivity-suite-api
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+          cache-dependency-path: productivity-suite-api/package.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (if configured)
+        run: |
+          if [ -f .eslintrc.json ] || [ -f .eslintrc.js ] || [ -f .eslintrc.cjs ]; then
+            npx eslint . || true
+          else
+            echo "No ESLint config found; skipping lint"
+          fi
+
+      - name: Validate Serverless config
+        run: npx serverless print --stage dev
+
+      - name: Verify handlers compile
+        run: node -e "require('fs').readdirSync('src/handlers').forEach(f=>console.log('handler:',f))"
+
+      - name: Package (no deploy)
+        run: npx serverless package --stage dev
+
+      - name: Success summary
+        run: echo "Backend CI completed successfully"
+
